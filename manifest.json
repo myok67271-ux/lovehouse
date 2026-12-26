@@ -1,0 +1,17 @@
+{
+  "name": "Love House",
+  "short_name": "LoveHouse",
+  "description": "Couple space and local house app",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#120d16",
+  "theme_color": "#ff5d8f",
+  "icons": [
+    {
+      "src": "https://myok67271-ux.github.io/lovehouse/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
