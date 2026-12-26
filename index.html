@@ -1,0 +1,500 @@
+
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Love House</title>
+  <style>
+    :root {
+      --bg: #120d16;
+      --panel: #1d1524;
+      --panel-2: #281d32;
+      --text: #f7effc;
+      --muted: #b9a8c9;
+      --accent: #ff5d8f;
+      --accent-2: #7c5cff;
+      --ok: #38d996;
+      --warn: #ffbe4f;
+      --danger: #ff6b6b;
+      --border: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(18,13,22,0.75);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      object-fit: cover; background: var(--panel-2);
+      border: 2px solid var(--accent);
+      display: grid; place-items: center; font-weight: 700;
+    }
+    .lamp {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--muted);
+    }
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--ok); box-shadow: 0 0 8px var(--ok);
+    }
+    .dot.off { background: #777; box-shadow: none; }
+    main { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input, select, button {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    input, select { flex: 1; min-width: 0; }
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      border: none;
+      font-weight: 600;
+    }
+    button.secondary { background: #362844; border: 1px solid var(--border); }
+    button.ok { background: #198754; }
+    button.warn { background: #9a6700; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky; bottom: 0;
+    }
+    .tabs button {
+      border-radius: 0; background: transparent; color: var(--muted);
+      padding: 10px 4px; font-size: 11px;
+    }
+    .tabs button.active {
+      color: var(--text);
+      border-top: 2px solid var(--accent);
+      background: rgba(255,93,143,0.12);
+    }
+    .house-stage {
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      background-size: cover;
+      background-position: center;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .msgs { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
+    .msg {
+      background: rgba(18,13,22,0.82);
+      border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 12px; max-width: 85%;
+    }
+    .msg.me { align-self: flex-end; border-color: rgba(255,93,143,0.5); }
+    .meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .cell {
+      aspect-ratio: 1; font-size: 28px; font-weight: 700;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px;
+      font-size: 11px; background: rgba(255,255,255,0.1);
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div id="hdrAvatar" class="avatar">LH</div>
+      <div>
+        <div id="hdrName" style="font-weight:700;">Love House</div>
+        <div class="lamp"><span id="onlineDot" class="dot"></span><span id="onlineText">Online</span></div>
+      </div>
+    </div>
+    <button class="secondary" onclick="toggleOnline()">Status</button>
+  </header>
+
+  <main id="authView">
+    <div class="card">
+      <h3 style="margin:0 0 8px;">Demo / Local Login</h3>
+      <p class="muted" style="margin:0 0 12px;">အကောင့်မလိုဘဲ ချက်ချင်းစမ်းသုံးနိုင်ပါတယ်။</p>
+      <div class="row">
+        <input id="loginName" placeholder="နာမည် (ဥပမာ - Ko Ko)" />
+        <button onclick="loginDemo()">ဝင်မယ်</button>
+      </div>
+    </div>
+  </main>
+
+  <main id="appView" class="hidden">
+    <!-- HOUSE -->
+    <section id="tab-house">
+      <div id="houseStage" class="house-stage">
+        <div class="row" style="justify-content:space-between;">
+          <span class="badge">Couple Space: <strong id="coupleLabel">-</strong></span>
+          <select id="bgSelect" onchange="setHouseBg(this.value)">
+            <option value="linear-gradient(135deg,#2b1538,#5c1d42)">Sunset Velvet</option>
+            <option value="linear-gradient(135deg,#132a4a,#2b1647)">Midnight Aura</option>
+            <option value="linear-gradient(135deg,#1c3b32,#272343)">Forest Dream</option>
+          </select>
+        </div>
+        <div class="msgs" id="houseMsgs"></div>
+      </div>
+      <div class="card row" style="margin-top:10px;">
+        <input id="houseInput" placeholder="ချစ်သူဆီ စာပို့မယ်..." onkeydown="if(event.key==='Enter')sendHouseMsg()" />
+        <button onclick="sendHouseMsg()">ပို့</button>
+      </div>
+
+      <div class="card" style="margin-top:10px;">
+        <h4 style="margin:0 0 8px;">နှစ်ဦးသဘောတူ Nickname</h4>
+        <div class="row">
+          <input id="nickInput" placeholder="Nickname အသစ် အဆိုပြုမယ်" />
+          <button onclick="proposeNick()">Propose</button>
+        </div>
+        <div id="nickStatus" class="muted" style="margin-top:8px;"></div>
+        <div class="row" id="nickActions" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card" style="margin-top:10px;">
+        <h4 style="margin:0 0 8px;">ကိုယ်ပိုင် ပရိုဖိုင်ပုံ (Crop + Compress)</h4>
+        <div class="row">
+          <input type="file" accept="image/*" onchange="uploadAvatar(event)" />
+          <button class="secondary" onclick="resetAvatar()">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMES -->
+    <section id="tab-games" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">Tic-Tac-Toe</h3>
+          <span class="badge" id="tttTurn">Turn: X</span>
+        </div>
+        <div class="grid-3" id="tttBoard" style="margin-top:10px;"></div>
+        <div class="row" style="margin-top:10px;">
+          <button class="secondary" onclick="resetTTT()">Reset</button>
+          <button onclick="shareGameResult('Tic-Tac-Toe')">Send Result to Chat</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:10px;">
+        <h3 style="margin:0 0 8px;">Rock-Paper-Scissors (Commit / Reveal)</h3>
+        <div class="row">
+          <select id="rpsChoice">
+            <option value="Rock">Rock</option>
+            <option value="Paper">Paper</option>
+            <option value="Scissors">Scissors</option>
+          </select>
+          <button onclick="commitRPS()">Commit</button>
+          <button class="secondary" onclick="revealRPS()">Reveal</button>
+        </div>
+        <div id="rpsStatus" class="muted" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- CALLS -->
+    <section id="tab-calls" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 6px;">Voice / Video Call</h3>
+        <p class="muted" style="margin:0 0 10px;">HTTPS link ပေါ်မှာ ဖွင့်မှ ဖုန်း ၂ လုံးကြား media permission ပိုချောမွေ့ပါတယ်။</p>
+        <div class="row">
+          <button class="ok" onclick="setCall('Connected (Demo)')">Start Call</button>
+          <button class="secondary" onclick="setCall('Idle')">End Call</button>
+        </div>
+        <div id="callState" class="muted" style="margin-top:10px;">Status: Idle</div>
+      </div>
+    </section>
+
+    <!-- MODE -->
+    <section id="tab-mode" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 6px;">Intimate Mode</h3>
+        <div class="row">
+          <button onclick="setMode('Cozy')">Cozy</button>
+          <button class="secondary" onclick="setMode('Late Night')">Late Night</button>
+          <button class="secondary" onclick="setMode('Focus')">Focus</button>
+        </div>
+        <div id="modeState" class="muted" style="margin-top:10px;">Mode: Cozy</div>
+      </div>
+    </section>
+
+    <!-- VAULT -->
+    <section id="tab-vault" class="hidden">
+      <div class="card" id="vaultLock">
+        <h3 style="margin:0 0 8px;">PIN Vault (Default: 1234)</h3>
+        <div class="row">
+          <input id="vaultPin" type="password" placeholder="PIN ထည့်ပါ" />
+          <button onclick="unlockVault()">Unlock</button>
+        </div>
+      </div>
+      <div class="card hidden" id="vaultBody">
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">Secret Notes</h3>
+          <button class="secondary" onclick="lockVault()">Lock</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <input id="vaultNote" placeholder="လျှို့ဝှက်မှတ်စု..." />
+          <button onclick="addVaultNote()">Save</button>
+        </div>
+        <ul id="vaultList" style="padding-left:18px; margin:10px 0 0;"></ul>
+      </div>
+    </section>
+
+    <!-- FRIENDS -->
+    <section id="tab-friends" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 6px;">Friend Zone (Isolated)</h3>
+        <p class="muted" style="margin:0 0 10px;">House background နဲ့ couple nickname မရောအောင် သီးသန့်ထားထားပါတယ်။</p>
+        <div class="msgs" id="friendMsgs"></div>
+        <div class="row" style="margin-top:10px;">
+          <input id="friendInput" placeholder="သူငယ်ချင်း chat..." onkeydown="if(event.key==='Enter')sendFriendMsg()" />
+          <button onclick="sendFriendMsg()">ပို့</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" id="tabBar">
+    <button class="active" onclick="openTab('house', this)">House</button>
+    <button onclick="openTab('games', this)">Games</button>
+    <button onclick="openTab('calls', this)">Calls</button>
+    <button onclick="openTab('mode', this)">Mode</button>
+    <button onclick="openTab('vault', this)">Vault</button>
+    <button onclick="openTab('friends', this)">Friends</button>
+  </nav>
+</div>
+
+<script>
+const KEY = 'love_house_demo_v1';
+const chan = ('BroadcastChannel' in window) ? new BroadcastChannel('love_house_sync') : null;
+
+const defaultState = {
+  user: '',
+  online: true,
+  avatar: '',
+  bg: 'linear-gradient(135deg,#2b1538,#5c1d42)',
+  nickname: '',
+  pendingNick: null,
+  houseMsgs: [],
+  friendMsgs: [],
+  ttt: Array(9).fill(''),
+  tttTurn: 'X',
+  rpsCommit: '',
+  rpsRevealed: false,
+  vaultNotes: []
+};
+
+let state = loadState();
+function loadState() {
+  try { return { ...defaultState, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
+  catch { return { ...defaultState }; }
+}
+function saveState(broadcast = true) {
+  localStorage.setItem(KEY, JSON.stringify(state));
+  if (broadcast && chan) chan.postMessage(state);
+  render();
+}
+if (chan) chan.onmessage = (e) => { state = { ...defaultState, ...e.data }; render(); };
+
+function loginDemo() {
+  const name = (document.getElementById('loginName').value || 'Partner').trim();
+  state.user = name;
+  saveState();
+}
+function toggleOnline() { state.online = !state.online; saveState(); }
+function openTab(name, btn) {
+  ['house','games','calls','mode','vault','friends'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+  });
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (name !== 'vault') lockVault();
+}
+function setHouseBg(val) { state.bg = val; saveState(); }
+
+function sendHouseMsg() {
+  const inp = document.getElementById('houseInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  state.houseMsgs.push({ from: activeLabel(), text, receipt: '💙✓✓' });
+  inp.value = '';
+  saveState();
+}
+function sendFriendMsg() {
+  const inp = document.getElementById('friendInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  state.friendMsgs.push({ from: state.user || 'Friend', text });
+  inp.value = '';
+  saveState();
+}
+function activeLabel() { return state.nickname || state.user || 'Partner'; }
+
+function proposeNick() {
+  const val = document.getElementById('nickInput').value.trim();
+  if (!val) return;
+  state.pendingNick = { value: val, by: state.user || 'Partner' };
+  document.getElementById('nickInput').value = '';
+  saveState();
+}
+function acceptNick() {
+  if (!state.pendingNick) return;
+  state.nickname = state.pendingNick.value;
+  state.pendingNick = null;
+  saveState();
+}
+function declineNick() { state.pendingNick = null; saveState(); }
+
+function uploadAvatar(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const size = Math.min(img.width, img.height);
+      const sx = (img.width - size) / 2, sy = (img.height - size) / 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = 160; canvas.height = 160;
+      canvas.getContext('2d').drawImage(img, sx, sy, size, size, 0, 0, 160, 160);
+      state.avatar = canvas.toDataURL('image/jpeg', 0.75);
+      saveState();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function resetAvatar() { state.avatar = ''; saveState(); }
+
+function playTTT(i) {
+  if (state.ttt[i]) return;
+  state.ttt[i] = state.tttTurn;
+  state.tttTurn = state.tttTurn === 'X' ? 'O' : 'X';
+  saveState();
+}
+function resetTTT() { state.ttt = Array(9).fill(''); state.tttTurn = 'X'; saveState(); }
+function shareGameResult(game) {
+  state.houseMsgs.push({ from: 'Game', text: game + ' round shared!', receipt: '✓✓' });
+  saveState();
+}
+function commitRPS() {
+  state.rpsCommit = document.getElementById('rpsChoice').value;
+  state.rpsRevealed = false;
+  saveState();
+}
+function revealRPS() { state.rpsRevealed = true; saveState(); }
+
+function setCall(s) { document.getElementById('callState').textContent = 'Status: ' + s; }
+function setMode(m) { document.getElementById('modeState').textContent = 'Mode: ' + m; }
+
+function unlockVault() {
+  if (document.getElementById('vaultPin').value === '1234') {
+    document.getElementById('vaultLock').classList.add('hidden');
+    document.getElementById('vaultBody').classList.remove('hidden');
+    document.getElementById('vaultPin').value = '';
+  }
+}
+function lockVault() {
+  document.getElementById('vaultLock').classList.remove('hidden');
+  document.getElementById('vaultBody').classList.add('hidden');
+}
+function addVaultNote() {
+  const v = document.getElementById('vaultNote').value.trim();
+  if (!v) return;
+  state.vaultNotes.push(v);
+  document.getElementById('vaultNote').value = '';
+  saveState();
+}
+
+function render() {
+  const logged = Boolean(state.user);
+  document.getElementById('authView').classList.toggle('hidden', logged);
+  document.getElementById('appView').classList.toggle('hidden', !logged);
+  document.getElementById('tabBar').classList.toggle('hidden', !logged);
+
+  document.getElementById('hdrName').textContent = activeLabel();
+  document.getElementById('coupleLabel').textContent = activeLabel();
+  document.getElementById('onlineDot').classList.toggle('off', !state.online);
+  document.getElementById('onlineText').textContent = state.online ? 'Online' : 'Offline';
+
+  const hdrAv = document.getElementById('hdrAvatar');
+  if (state.avatar) {
+    hdrAv.innerHTML = `<img src="${state.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
+  } else {
+    hdrAv.textContent = (activeLabel().slice(0,2) || 'LH').toUpperCase();
+  }
+
+  document.getElementById('houseStage').style.background = state.bg;
+  document.getElementById('bgSelect').value = state.bg;
+
+  document.getElementById('houseMsgs').innerHTML = state.houseMsgs.map(m =>
+    `<div class="msg me"><div>${esc(m.text)}</div><div class="meta">${esc(m.from)} · ${m.receipt || ''}</div></div>`
+  ).join('');
+  document.getElementById('friendMsgs').innerHTML = state.friendMsgs.map(m =>
+    `<div class="msg"><div>${esc(m.text)}</div><div class="meta">${esc(m.from)}</div></div>`
+  ).join('');
+
+  const ns = document.getElementById('nickStatus');
+  const na = document.getElementById('nickActions');
+  if (state.pendingNick) {
+    ns.textContent = `Pending: "${state.pendingNick.value}" (by ${state.pendingNick.by})`;
+    na.innerHTML = `<button class="ok" onclick="acceptNick()">Accept</button><button class="secondary" onclick="declineNick()">Decline</button>`;
+  } else {
+    ns.textContent = `Current: ${state.nickname || '(Default Name)'}`;
+    na.innerHTML = '';
+  }
+
+  document.getElementById('tttTurn').textContent = 'Turn: ' + state.tttTurn;
+  document.getElementById('tttBoard').innerHTML = state.ttt.map((v, i) =>
+    `<button class="cell" onclick="playTTT(${i})">${v}</button>`
+  ).join('');
+
+  document.getElementById('rpsStatus').textContent = state.rpsCommit
+    ? (state.rpsRevealed ? `Revealed: ${state.rpsCommit}` : 'Committed (hidden until Reveal)')
+    : 'No commit yet';
+
+  document.getElementById('vaultList').innerHTML = state.vaultNotes.map(n => `<li>${esc(n)}</li>`).join('');
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+render();
+</script>
+</body>
+</html>
